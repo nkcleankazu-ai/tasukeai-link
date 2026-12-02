@@ -1,3 +1,4 @@
+
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AuthNav from "./components/AuthNav";
@@ -57,6 +58,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
+      <head>
+        <meta
+          name="google-site-verification"
+          content="Qj9PzPEMyqTWYkdCH99u9WphR5loqjoRrFSjt09MLQQ"
+        />
+      </head>
       <body>
         <header className="top">
           <div className="wrap top-inner">
