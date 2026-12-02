@@ -72,6 +72,15 @@ export default function JobsPage() {
       </section>
 
       <section className="section">
+        <h2>関連する仕事探しページ</h2>
+        <ul>
+          <li><Link href="/craftsmen">職人募集・建設業の仕事探し</Link></li>
+          <li><Link href="/cleaning-jobs">清掃・片付けの仕事探し</Link></li>
+          <li><Link href="/outdoor-jobs">外構工事・草刈り・伐採の仕事探し</Link></li>
+        </ul>
+      </section>
+
+      <section className="section">
         <h2>利用前にご確認ください</h2>
         <p>
           募集内容、報酬、作業場所、日程、必要な資格や経験などは、応募・依頼の前に当事者間で確認してください。
