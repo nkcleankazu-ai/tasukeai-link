@@ -68,6 +68,15 @@ export default function CleaningJobsPage() {
       </section>
 
       <section className="section">
+        <h2>関連する仕事探しページ</h2>
+        <ul>
+          <li><Link href="/jobs">仕事探し・求人・職人募集</Link></li>
+          <li><Link href="/craftsmen">職人募集・建設業の仕事探し</Link></li>
+          <li><Link href="/outdoor-jobs">外構工事・草刈り・伐採の仕事探し</Link></li>
+        </ul>
+      </section>
+
+      <section className="section">
         <h2>利用前にご確認ください</h2>
         <p>
           作業内容、報酬、場所、日程、必要な道具などを事前に確認してください。
