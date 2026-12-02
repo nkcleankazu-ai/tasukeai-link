@@ -1,14 +1,16 @@
-
 import Link from "next/link";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { categoryLabels, type HelpRequest } from "@/lib/types";
 
 export const metadata = {
-  title: "生活支援・仕事依頼・職人マッチング",
+  title: "たすけあいリンク｜ZENVARX（ゼンヴァークス）",
   description:
-    "困っている人と助けたい人、仕事を依頼したい人と職人をつなぐサービス。生活支援、食料・物資、清掃、運搬、建設、外構、設備などの依頼を探せます。",
+    "たすけあいリンクは、ZENVARX（ゼンヴァークス）が運営する、困っている人と助けたい人、仕事を依頼したい人と職人をつなぐマッチングサービスです。",
   keywords: [
+    "たすけあいリンク",
+    "ZENVARX",
+    "ゼンヴァークス",
     "生活支援",
     "助け合い",
     "仕事依頼",
