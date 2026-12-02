@@ -18,6 +18,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/jobs`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/safety`,
       lastModified: new Date(),
       changeFrequency: "monthly",
@@ -40,9 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (!supabaseUrl || !supabaseKey) {
-    return fixedPages;
-  }
+  if (!supabaseUrl || !supabaseKey) return fixedPages;
 
   const supabase = createClient(supabaseUrl, supabaseKey, {
     auth: {
@@ -58,9 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .order("created_at", { ascending: false })
     .limit(5000);
 
-  if (error || !data) {
-    return fixedPages;
-  }
+  if (error || !data) return fixedPages;
 
   const publishedPages: MetadataRoute.Sitemap = data.map((request) => ({
     url: `${baseUrl}/requests/${encodeURIComponent(String(request.id))}`,
