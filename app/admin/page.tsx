@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -29,13 +30,19 @@ export default async function AdminPage() {
 
   if (!admin) redirect("/requests");
 
-  const { data: reports, error: reportError } = await supabase
-    .from("reports")
-    .select("id, reporter_id, reported_user_id, request_id, category, description, created_at")
-    .order("created_at", { ascending: false });
+  const [
+    { data: reports, error: reportError },
+    { data: users, error: userError },
+  ] = await Promise.all([
+    supabase
+      .from("reports")
+      .select("id, reporter_id, reported_user_id, request_id, category, description, created_at")
+      .order("created_at", { ascending: false }),
+    supabase.rpc("admin_list_users"),
+  ]);
 
   return (
-    <main style={{ padding: "24px 16px", maxWidth: "900px", margin: "0 auto" }}>
+    <main style={{ padding: "24px 16px", maxWidth: "1000px", margin: "0 auto" }}>
       <h1>管理者ダッシュボード</h1>
       <p>たすけあいリンク管理画面</p>
 
@@ -67,9 +74,51 @@ export default async function AdminPage() {
         </div>
       </section>
 
+      <section style={{ marginTop: "32px" }}>
+        <h2>ユーザー管理</h2>
+        {userError ? (
+          <p>ユーザー一覧を読み込めませんでした：{userError.message}</p>
+        ) : (
+          <>
+            <p>登録ユーザー数：{users?.length ?? 0}人</p>
+            {!users || users.length === 0 ? (
+              <p>登録ユーザーはいません。</p>
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "650px" }}>
+                  <thead>
+                    <tr>
+                      <th style={{ textAlign: "left", padding: "10px", borderBottom: "1px solid #ccc" }}>メールアドレス</th>
+                      <th style={{ textAlign: "left", padding: "10px", borderBottom: "1px solid #ccc" }}>登録日時</th>
+                      <th style={{ textAlign: "left", padding: "10px", borderBottom: "1px solid #ccc" }}>最終ログイン</th>
+                      <th style={{ textAlign: "right", padding: "10px", borderBottom: "1px solid #ccc" }}>保有コイン</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {users.map((item) => (
+                      <tr key={item.user_id}>
+                        <td style={{ padding: "10px", borderBottom: "1px solid #eee" }}>{item.email || "未登録"}</td>
+                        <td style={{ padding: "10px", borderBottom: "1px solid #eee" }}>
+                          {item.created_at ? new Date(item.created_at).toLocaleString("ja-JP") : "不明"}
+                        </td>
+                        <td style={{ padding: "10px", borderBottom: "1px solid #eee" }}>
+                          {item.last_sign_in_at ? new Date(item.last_sign_in_at).toLocaleString("ja-JP") : "ログイン履歴なし"}
+                        </td>
+                        <td style={{ padding: "10px", borderBottom: "1px solid #eee", textAlign: "right" }}>
+                          {item.coin_balance} コイン
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
       <section id="reports" style={{ marginTop: "32px" }}>
         <h2>通報管理</h2>
-
         {reportError ? (
           <p>通報一覧を読み込めませんでした。</p>
         ) : !reports || reports.length === 0 ? (
