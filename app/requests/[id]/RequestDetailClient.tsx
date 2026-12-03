@@ -163,21 +163,26 @@ export default function RequestDetailClient({
         (byte) => byte.toString(16).padStart(2, "0")
       ).join("");
 
-      const { error } = await supabase.from("applications").insert({
-        request_id: id,
-        applicant_name: applicantName.trim(),
-        applicant_user_id: user.id,
-        message: message.trim(),
-        access_code: generatedAccessCode,
+      const { error } = await supabase.rpc("apply_with_coins", {
+        p_request_id: id,
+        p_applicant_name: applicantName.trim(),
+        p_message: message.trim(),
+        p_access_code: generatedAccessCode,
       });
 
       if (error) {
-        setApplyStatus("応募できませんでした。入力内容や権限設定を確認してください。");
+        setApplyStatus(
+          error.message.includes("コイン不足")
+            ? "コインが不足しています。応募には5コイン必要です。"
+            : error.message.includes("応募できません")
+              ? error.message
+              : "応募できませんでした。時間をおいて再度お試しください。"
+        );
         return;
       }
 
       setAccessCode(generatedAccessCode);
-      setApplyStatus("応募が完了しました！");
+      setApplyStatus("応募が完了しました！5コインを消費しました。");
       setApplicantName("");
       setMessage("");
     } catch {
@@ -267,8 +272,10 @@ export default function RequestDetailClient({
                 rows={5}
               />
 
+              <p className="muted">応募1回につき5コイン消費します。</p>
+
               <button className="button" type="submit" disabled={loading}>
-                {loading ? "応募中..." : "応募する"}
+                {loading ? "応募中..." : "応募する（5コイン）"}
               </button>
 
               {applyStatus && <p role="status">{applyStatus}</p>}
