@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -92,8 +93,8 @@ export default async function Home() {
         <div className="grid">
           <article className="card">
             <img
-              src="https://images.unsplash.com/photo-1779883958259-84b880cf12fa?auto=format&fit=crop&fm=jpg&q=80&w=1000"
-              alt="京都の市場で買い物をする日本の地域の日常風景"
+              src="https://images.pexels.com/photos/8422717/pexels-photo-8422717.jpeg?auto=compress&cs=tinysrgb&w=1200"
+              alt="店員が高齢女性の買い物を手伝う様子"
               style={{ width: "100%", height: 210, objectFit: "cover", borderRadius: 12 }}
             />
             <span className="tag">地域・生活支援</span>
@@ -109,8 +110,8 @@ export default async function Home() {
 
           <article className="card">
             <img
-              src="https://images.unsplash.com/photo-1767589565100-f9aa084a574a?auto=format&fit=crop&fm=jpg&q=80&w=1000"
-              alt="日本の名古屋の道路工事現場で働く建設作業員"
+              src="https://images.pexels.com/photos/16239801/pexels-photo-16239801.jpeg?auto=compress&cs=tinysrgb&w=1200"
+              alt="屋外で舗装ブロックを施工する職人"
               style={{ width: "100%", height: 210, objectFit: "cover", borderRadius: 12 }}
             />
             <span className="tag">職人・仕事依頼</span>
