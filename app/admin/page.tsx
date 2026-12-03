@@ -12,6 +12,14 @@ const menuItems = [
   { title: "サイトトップ", description: "サイト全体を確認する", href: "/" },
 ];
 
+type AdminUser = {
+  user_id: string;
+  email: string | null;
+  created_at: string | null;
+  last_sign_in_at: string | null;
+  coin_balance: number;
+};
+
 export default async function AdminPage() {
   const supabase = createClient();
 
@@ -32,7 +40,7 @@ export default async function AdminPage() {
 
   const [
     { data: reports, error: reportError },
-    { data: users, error: userError },
+    { data: userData, error: userError },
   ] = await Promise.all([
     supabase
       .from("reports")
@@ -40,6 +48,8 @@ export default async function AdminPage() {
       .order("created_at", { ascending: false }),
     supabase.rpc("admin_list_users"),
   ]);
+
+  const users = (userData ?? []) as AdminUser[];
 
   return (
     <main style={{ padding: "24px 16px", maxWidth: "1000px", margin: "0 auto" }}>
@@ -80,8 +90,8 @@ export default async function AdminPage() {
           <p>ユーザー一覧を読み込めませんでした：{userError.message}</p>
         ) : (
           <>
-            <p>登録ユーザー数：{users?.length ?? 0}人</p>
-            {!users || users.length === 0 ? (
+            <p>登録ユーザー数：{users.length}人</p>
+            {users.length === 0 ? (
               <p>登録ユーザーはいません。</p>
             ) : (
               <div style={{ overflowX: "auto" }}>
@@ -95,7 +105,7 @@ export default async function AdminPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {users.map((item) => (
+                    {users.map((item: AdminUser) => (
                       <tr key={item.user_id}>
                         <td style={{ padding: "10px", borderBottom: "1px solid #eee" }}>{item.email || "未登録"}</td>
                         <td style={{ padding: "10px", borderBottom: "1px solid #eee" }}>
@@ -124,7 +134,15 @@ export default async function AdminPage() {
         ) : !reports || reports.length === 0 ? (
           <p>現在、通報はありません。</p>
         ) : (
-          reports.map((report) => (
+          reports.map((report: {
+            id: number;
+            created_at: string;
+            category: string | null;
+            description: string | null;
+            request_id: string | null;
+            reported_user_id: string | null;
+            reporter_id: string;
+          }) => (
             <article
               key={report.id}
               style={{
