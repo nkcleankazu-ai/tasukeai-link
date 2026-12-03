@@ -168,18 +168,28 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
-    const { data, error } = await getServiceClient()
-      .from("messages")
-      .insert({
-        application_id: application.id,
-        sender_name: getSenderName(user),
-        message: messageBody,
-      })
-      .select("*")
-      .single();
+    const { data, error } = await getServiceClient().rpc("send_paid_message", {
+      p_user_id: user.id,
+      p_application_id: application.id,
+      p_sender_name: getSenderName(user),
+      p_message: messageBody,
+    });
 
-    if (error) throw error;
-    return NextResponse.json({ message: data }, { status: 201 });
+    if (error) {
+      if (error.message.includes("コインが不足")) {
+        return NextResponse.json({ error: error.message }, { status: 402 });
+      }
+      console.error("Paid message RPC failed:", error);
+      return NextResponse.json(
+        { error: "送信処理に失敗しました。時間をおいて再度お試しください。" },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json(
+      { message: data.message, balance: data.balance },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Message sending failed:", error);
     return NextResponse.json(
