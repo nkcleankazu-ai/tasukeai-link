@@ -33,6 +33,7 @@ export default function AccountPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState("");
+  const [coinBalance, setCoinBalance] = useState(0);
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [applications, setApplications] = useState<ApplicationItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,19 +57,26 @@ export default function AccountPage() {
       setEmail(user.email || "");
       setUserId(user.id);
 
-      const [requestResult, applicationResult] = await Promise.all([
-        supabase
-          .from("requests")
-          .select("id, title, category, created_at")
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: false }),
+      const [requestResult, applicationResult, walletResult] =
+        await Promise.all([
+          supabase
+            .from("requests")
+            .select("id, title, category, created_at")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false }),
 
-        supabase
-          .from("applications")
-          .select("id, request_id, created_at")
-          .eq("applicant_user_id", user.id)
-          .order("created_at", { ascending: false }),
-      ]);
+          supabase
+            .from("applications")
+            .select("id, request_id, created_at")
+            .eq("applicant_user_id", user.id)
+            .order("created_at", { ascending: false }),
+
+          supabase
+            .from("coin_wallets")
+            .select("balance")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+        ]);
 
       if (requestResult.error) {
         setMessage("自分の依頼を読み込めませんでした。");
@@ -86,6 +94,16 @@ export default function AccountPage() {
         setApplications(
           (applicationResult.data || []) as ApplicationItem[]
         );
+      }
+
+      if (walletResult.error) {
+        setMessage((current) =>
+          current
+            ? current + " コイン残高を読み込めませんでした。"
+            : "コイン残高を読み込めませんでした。"
+        );
+      } else {
+        setCoinBalance(walletResult.data?.balance ?? 0);
       }
 
       setLoading(false);
@@ -159,6 +177,30 @@ export default function AccountPage() {
           <p>読み込み中...</p>
         ) : (
           <>
+            <div
+              className="card"
+              style={{
+                background: "#f0f7ff",
+                border: "1px solid #c9def5",
+                padding: "20px",
+                marginBottom: "16px",
+              }}
+            >
+              <h2>保有コイン</h2>
+              <p
+                style={{
+                  fontSize: "32px",
+                  fontWeight: "bold",
+                  margin: "8px 0",
+                }}
+              >
+                {coinBalance.toLocaleString("ja-JP")} コイン
+              </p>
+              <p className="muted">
+                応募1回につき5コイン、メッセージ1通につき15コインを使用します。
+              </p>
+            </div>
+
             <div className="card">
               <h2>アカウント情報</h2>
               <p>メールアドレス：{email}</p>
