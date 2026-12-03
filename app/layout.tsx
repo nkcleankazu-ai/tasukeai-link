@@ -1,3 +1,4 @@
+
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AuthNav from "./components/AuthNav";
@@ -77,7 +78,7 @@ export default function RootLayout({
           <div className="wrap top-inner">
             <a className="brand" href="/">
               ♥ たすけあいリンク
-              <small>助けたい気持ちを、必要な人へ。</small>
+              <small>〜助け合いで、困っている人をゼロに！〜</small>
             </a>
             <nav className="nav">
               <AuthNav />
