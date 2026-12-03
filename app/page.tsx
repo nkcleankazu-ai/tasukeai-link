@@ -92,8 +92,8 @@ export default async function Home() {
         <div className="grid">
           <article className="card">
             <img
-              src="https://raw.githubusercontent.com/nkcleankazu-ai/tasukeai-link/main/app/tasukeai-life-support.jpg"
-              alt="地域の生活支援をする様子"
+              src="https://raw.githubusercontent.com/nkcleankazu-ai/tasukeai-link/main/app/IMG_8463.jpeg"
+              alt="日本人スタッフが高齢女性の買い物を手伝う様子"
               style={{ width: "100%", height: 210, objectFit: "cover", borderRadius: 12 }}
             />
             <span className="tag">地域・生活支援</span>
@@ -109,8 +109,8 @@ export default async function Home() {
 
           <article className="card">
             <img
-              src="https://raw.githubusercontent.com/nkcleankazu-ai/tasukeai-link/main/app/tasukeai-worker.jpg"
-              alt="屋外で舗装ブロックを施工する職人"
+              src="https://raw.githubusercontent.com/nkcleankazu-ai/tasukeai-link/main/app/IMG_8464.jpeg"
+              alt="屋外で施工する日本人の職人"
               style={{ width: "100%", height: 210, objectFit: "cover", borderRadius: 12 }}
             />
             <span className="tag">職人・仕事依頼</span>
