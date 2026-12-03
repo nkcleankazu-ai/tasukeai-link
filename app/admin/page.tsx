@@ -1,5 +1,15 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+
+const menuItems = [
+  { title: "依頼管理", description: "投稿された依頼を確認する", href: "/requests" },
+  { title: "仕事情報", description: "仕事の募集情報を確認する", href: "/jobs" },
+  { title: "職人情報", description: "職人関連のページを確認する", href: "/craftsmen" },
+  { title: "清掃の仕事", description: "清掃関連の募集を確認する", href: "/cleaning-jobs" },
+  { title: "外構の仕事", description: "外構関連の募集を確認する", href: "/outdoor-jobs" },
+  { title: "サイトトップ", description: "サイト全体を確認する", href: "/" },
+];
 
 export default async function AdminPage() {
   const supabase = createClient();
@@ -21,17 +31,43 @@ export default async function AdminPage() {
 
   const { data: reports, error: reportError } = await supabase
     .from("reports")
-    .select(
-      "id, reporter_id, reported_user_id, request_id, category, description, reason, created_at"
-    )
+    .select("id, reporter_id, reported_user_id, request_id, category, description, created_at")
     .order("created_at", { ascending: false });
 
   return (
-    <main style={{ padding: "24px", maxWidth: "900px", margin: "0 auto" }}>
+    <main style={{ padding: "24px 16px", maxWidth: "900px", margin: "0 auto" }}>
       <h1>管理者ダッシュボード</h1>
       <p>たすけあいリンク管理画面</p>
 
-      <section style={{ marginTop: "24px" }}>
+      <section style={{ marginTop: "28px" }}>
+        <h2>管理メニュー</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }}>
+          {menuItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              style={{
+                display: "block",
+                padding: "18px",
+                border: "1px solid #ccc",
+                borderRadius: "10px",
+                textDecoration: "none",
+                color: "inherit",
+                background: "#fff",
+              }}
+            >
+              <strong style={{ display: "block", fontSize: "17px" }}>
+                {item.title} →
+              </strong>
+              <span style={{ display: "block", marginTop: "8px", color: "#666", fontSize: "14px" }}>
+                {item.description}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section id="reports" style={{ marginTop: "32px" }}>
         <h2>通報管理</h2>
 
         {reportError ? (
@@ -50,24 +86,14 @@ export default async function AdminPage() {
               }}
             >
               <p>通報日時：{new Date(report.created_at).toLocaleString("ja-JP")}</p>
-              <p>理由：{report.category || report.reason || "未入力"}</p>
+              <p>理由：{report.category || "未入力"}</p>
               <p>詳細：{report.description || "記載なし"}</p>
-              <p>対象依頼ID：{report.request_id}</p>
+              <p>対象依頼ID：{report.request_id || "未登録"}</p>
               <p>通報対象ユーザーID：{report.reported_user_id || "未登録"}</p>
               <p>通報者ID：{report.reporter_id}</p>
             </article>
           ))
         )}
-      </section>
-
-      <section style={{ marginTop: "24px" }}>
-        <h2>管理メニュー</h2>
-        <ul>
-          <li>ユーザー管理</li>
-          <li>依頼管理</li>
-          <li>支援金管理</li>
-          <li>通報・問い合わせ管理</li>
-        </ul>
       </section>
 
       <p style={{ marginTop: "30px", color: "#777" }}>
