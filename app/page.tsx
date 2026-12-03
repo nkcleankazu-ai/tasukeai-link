@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -93,8 +92,8 @@ export default async function Home() {
         <div className="grid">
           <article className="card">
             <img
-              src="https://images.pexels.com/photos/8422717/pexels-photo-8422717.jpeg?auto=compress&cs=tinysrgb&w=1200"
-              alt="店員が高齢女性の買い物を手伝う様子"
+              src="https://raw.githubusercontent.com/nkcleankazu-ai/tasukeai-link/main/app/tasukeai-life-support.jpg"
+              alt="地域の生活支援をする様子"
               style={{ width: "100%", height: 210, objectFit: "cover", borderRadius: 12 }}
             />
             <span className="tag">地域・生活支援</span>
@@ -110,7 +109,7 @@ export default async function Home() {
 
           <article className="card">
             <img
-              src="https://images.pexels.com/photos/16239801/pexels-photo-16239801.jpeg?auto=compress&cs=tinysrgb&w=1200"
+              src="https://raw.githubusercontent.com/nkcleankazu-ai/tasukeai-link/main/app/tasukeai-worker.jpg"
               alt="屋外で舗装ブロックを施工する職人"
               style={{ width: "100%", height: 210, objectFit: "cover", borderRadius: 12 }}
             />
