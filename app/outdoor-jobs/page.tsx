@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "外構工事・草刈り・伐採の仕事探し",
   description:
-    "たすけあいリンクで外構工事、庭づくり、草刈り、伐採などの作業依頼を探せます。仕事を依頼したい人と職人・作業者をつなぎます。",
+    "たすけあいリンクで外構工事、庭づくり、草刈り、伐採、不用品撤去などの作業依頼を探せます。仕事を依頼したい人と職人・作業者をつなぎます。",
   keywords: [
     "外構工事 仕事",
     "外構工事 求人",
@@ -12,6 +12,8 @@ export const metadata = {
     "伐採 仕事",
     "庭仕事 求人",
     "造園 作業員募集",
+    "不用品撤去 作業",
+    "家具撤去 仕事",
     "たすけあいリンク",
   ],
   alternates: { canonical: "/outdoor-jobs" },
@@ -73,6 +75,7 @@ export default function OutdoorJobsPage() {
           <li><Link href="/jobs">仕事探し・求人・職人募集</Link></li>
           <li><Link href="/craftsmen">職人募集・建設業の仕事探し</Link></li>
           <li><Link href="/cleaning-jobs">清掃・片付けの仕事探し</Link></li>
+          <li><Link href="/removal-transport">不用品回収・家具撤去・荷物運搬の依頼</Link></li>
         </ul>
       </section>
 
