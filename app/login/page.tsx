@@ -2,13 +2,6 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase";
-export const metadata = {
-  title: "ログイン",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
