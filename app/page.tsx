@@ -1,10 +1,11 @@
+
 import Link from "next/link";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { categoryLabels, type HelpRequest } from "@/lib/types";
 
 export const metadata = {
-  title: "たすけあいリンク｜ZENVARX（ゼンヴァークス）",
+  title: { absolute: "たすけあいリンク｜助け合いマッチングサービス" },
   description:
     "たすけあいリンクは、ZENVARX（ゼンヴァークス）が運営する、困っている人と助けたい人、仕事を依頼したい人と職人をつなぐマッチングサービスです。",
   keywords: [
