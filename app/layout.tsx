@@ -7,42 +7,51 @@ const siteUrl = "https://tasukeai-link.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: "ZENVARX",
+  applicationName: "たすけあいリンク",
   title: {
-    default: "ZENVARX｜ゼンヴァークス",
-    template: "%s｜ZENVARX",
+    default: "たすけあいリンク｜助け合いマッチングサービス",
+    template: "%s｜たすけあいリンク",
   },
   description:
-    "ZENVARX（ゼンヴァークス）が運営する、困っている人と助けたい人、仕事を依頼したい人と職人をつなぐマッチングサービスです。",
+    "たすけあいリンクは、困っている人と助けたい人をつなぐ全国対応の助け合いマッチングサービスです。生活支援、買い物代行、掃除、仕事依頼、職人探し、工事や片付けの依頼に利用できます。",
   keywords: [
-    "ZENVARX",
-    "ゼンヴァークス",
     "たすけあいリンク",
-    "助け合い",
-    "生活支援",
-    "仕事依頼",
-    "職人",
-    "建設",
-    "外構工事",
-    "清掃",
-    "マッチングサービス",
+    "助け合い マッチング",
+    "生活支援 依頼",
+    "買い物代行",
+    "掃除 依頼",
+    "仕事を依頼",
+    "仕事探し",
+    "職人 探し",
+    "建設業 求人",
+    "外構工事 依頼",
+    "不用品撤去",
+    "家具撤去",
+    "荷物運搬",
+    "困りごと 解決",
   ],
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "ja_JP",
     url: siteUrl,
-    siteName: "ZENVARX",
-    title: "ZENVARX｜ゼンヴァークス",
+    siteName: "たすけあいリンク",
+    title: "たすけあいリンク｜助け合いマッチングサービス",
     description:
-      "困っている人と助けたい人、仕事を依頼したい人と職人をつなぎます。",
+      "困っている人と助けたい人をつなぐ、たすけあいリンク。生活支援や仕事依頼、職人探しなどに利用できます。",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ZENVARX｜ゼンヴァークス",
-    description: "ゼンヴァークス公式サイト",
+    title: "たすけあいリンク｜助け合いマッチングサービス",
+    description:
+      "困っている人と助けたい人をつなぐ助け合いマッチングサービスです。",
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+  },
   manifest: "/manifest.webmanifest",
   verification: {
     google: "F3JJk3VO2c2HJnGIbgzggxLa7JgawZfTAf9zIpVoTZY",
@@ -50,7 +59,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "ZENVARX",
+    title: "たすけあいリンク",
   },
 };
 
@@ -67,12 +76,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <head>
-        <meta
-          name="google-site-verification"
-          content="Qj9PzPEMyqTWYkdCH99u9WphR5loqjoRrFSjt09MLQQ"
-        />
-      </head>
       <body>
         <header className="top">
           <div className="wrap top-inner">
@@ -90,7 +93,7 @@ export default function RootLayout({
 
         <footer className="footer">
           <div className="wrap">
-            <p>ZENVARX｜ゼンヴァークス</p>
+            <p>たすけあいリンク</p>
             <p>
               支援金の受け渡しは現在未実装です。
               緊急時は公的窓口・警察・消防などへ直接ご相談ください。
