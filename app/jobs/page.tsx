@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "仕事探し・求人・職人募集",
   description:
-    "たすけあいリンクで仕事依頼や作業の募集を探せます。建設、外構工事、清掃、運搬など、仕事を依頼したい人と働きたい人をつなぐサービスです。",
+    "たすけあいリンクで仕事依頼や作業の募集を探せます。建設、外構工事、清掃、運搬、不用品回収など、仕事を依頼したい人と働きたい人をつなぐサービスです。",
   keywords: [
     "仕事探し",
     "求人",
@@ -13,6 +13,9 @@ export const metadata = {
     "外構工事 仕事",
     "作業員募集",
     "仕事依頼",
+    "不用品回収 仕事",
+    "家具撤去 作業",
+    "荷物運搬 仕事",
     "たすけあいリンク",
   ],
   alternates: { canonical: "/jobs" },
@@ -25,7 +28,7 @@ export default function JobsPage() {
       <h1>仕事を探している方・仕事を依頼したい方へ</h1>
       <p>
         たすけあいリンクは、仕事を依頼したい人と、仕事を探している人・職人をつなぐマッチングサービスです。
-        建設、外構工事、清掃、運搬などの作業依頼や、身近な手伝いを探すことができます。
+        建設、外構工事、清掃、運搬、不用品回収などの作業依頼や、身近な手伝いを探すことができます。
       </p>
 
       <section className="section">
@@ -77,6 +80,7 @@ export default function JobsPage() {
           <li><Link href="/craftsmen">職人募集・建設業の仕事探し</Link></li>
           <li><Link href="/cleaning-jobs">清掃・片付けの仕事探し</Link></li>
           <li><Link href="/outdoor-jobs">外構工事・草刈り・伐採の仕事探し</Link></li>
+          <li><Link href="/removal-transport">不用品回収・家具撤去・荷物運搬の仕事</Link></li>
         </ul>
       </section>
 
