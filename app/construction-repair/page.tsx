@@ -1,9 +1,10 @@
+
 import Link from "next/link";
 
 export const metadata = {
   title: "工事・修理・職人への依頼｜たすけあいリンク",
   description:
-    "工事や修理、外構工事、住宅まわりの作業などを依頼したい方へ。たすけあいリンクで職人や作業を手伝える人を探せます。",
+    "工事や修理、外構工事、住宅まわりの作業、不用品撤去や荷物運搬などを依頼したい方へ。たすけあいリンクで職人や作業を手伝える人を探せます。",
   keywords: [
     "工事 依頼",
     "工事を頼みたい",
@@ -16,6 +17,9 @@ export const metadata = {
     "作業 依頼",
     "業者 探し",
     "仕事を依頼 職人",
+    "不用品撤去 依頼",
+    "家具 撤去",
+    "荷物運搬 手伝い",
     "たすけあいリンク",
   ],
   alternates: { canonical: "/construction-repair" },
@@ -88,6 +92,7 @@ export default function ConstructionRepairPage() {
           <li><Link href="/jobs">仕事探し・求人</Link></li>
           <li><Link href="/outdoor-jobs">外構工事・草刈り・伐採</Link></li>
           <li><Link href="/life-support">生活支援・買い物代行・掃除</Link></li>
+          <li><Link href="/removal-transport">不用品回収・家具撤去・荷物運搬</Link></li>
           <li><Link href="/safety">安全ガイド</Link></li>
         </ul>
         <p>
