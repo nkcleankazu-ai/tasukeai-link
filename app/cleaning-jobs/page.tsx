@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "清掃・片付けの仕事探し",
   description:
-    "たすけあいリンクで清掃、ハウスクリーニング、片付け、運搬などの作業依頼を探せます。仕事を依頼したい人と作業者をつなぐマッチングサービスです。",
+    "たすけあいリンクで清掃、ハウスクリーニング、片付け、不用品整理、運搬などの作業依頼を探せます。仕事を依頼したい人と作業者をつなぐマッチングサービスです。",
   keywords: [
     "清掃 求人",
     "清掃 仕事探し",
@@ -11,6 +11,7 @@ export const metadata = {
     "ハウスクリーニング 仕事",
     "片付け 仕事",
     "不用品整理 作業",
+    "不用品回収 仕事",
     "運搬 作業員募集",
     "たすけあいリンク",
   ],
@@ -73,6 +74,7 @@ export default function CleaningJobsPage() {
           <li><Link href="/jobs">仕事探し・求人・職人募集</Link></li>
           <li><Link href="/craftsmen">職人募集・建設業の仕事探し</Link></li>
           <li><Link href="/outdoor-jobs">外構工事・草刈り・伐採の仕事探し</Link></li>
+          <li><Link href="/removal-transport">不用品回収・家具撤去・荷物運搬の依頼</Link></li>
         </ul>
       </section>
 
