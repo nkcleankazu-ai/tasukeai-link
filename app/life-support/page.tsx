@@ -1,10 +1,9 @@
-
 import Link from "next/link";
 
 export const metadata = {
   title: "生活支援・買い物代行・掃除のお手伝い",
   description:
-    "買い物代行、掃除、片付け、料理、日常の用事など、暮らしの困りごとを依頼したい人と手伝いたい人をつなぐ、たすけあいリンクの生活支援ページです。",
+    "買い物代行、掃除、片付け、家具移動、料理、日常の用事など、暮らしの困りごとを依頼したい人と手伝いたい人をつなぐ、たすけあいリンクの生活支援ページです。",
   keywords: [
     "生活支援 依頼",
     "生活支援サービス",
@@ -14,9 +13,11 @@ export const metadata = {
     "掃除 手伝い",
     "掃除 依頼",
     "片付け 手伝い",
+    "家具移動 手伝い",
     "家事 お手伝い",
     "日常生活 支援",
     "困りごと 相談",
+    "不用品整理 手伝い",
     "たすけあいリンク",
   ],
   alternates: { canonical: "/life-support" },
@@ -31,7 +32,7 @@ export default function LifeSupportPage() {
       <p>
         たすけあいリンクは、日常生活の困りごとを誰かに手伝ってほしい人と、
         自分にできることで力になりたい人をつなぐ助け合いマッチングサービスです。
-        買い物、掃除、片付け、料理、用事などの依頼を投稿・検索できます。
+        買い物、掃除、片付け、家具移動、料理、用事などの依頼を投稿・検索できます。
       </p>
 
       <section className="section">
@@ -44,6 +45,10 @@ export default function LifeSupportPage() {
           <article className="card">
             <h3>掃除・片付け</h3>
             <p>部屋の掃除、整理整頓、身の回りの片付けなど。</p>
+          </article>
+          <article className="card">
+            <h3>家具移動・荷物運び</h3>
+            <p>家具の配置換え、荷物の移動、引っ越し時の簡単な手伝いなど。</p>
           </article>
           <article className="card">
             <h3>料理・家事のお手伝い</h3>
@@ -92,7 +97,7 @@ export default function LifeSupportPage() {
           自分にできることや対応できる条件に合う依頼を探し、内容を確認して応募できます。
           依頼の掲載状況や対応できる人の有無は、地域や時期によって異なります。
         </p>
-        <Link href="/requests">掲載中の依頼を見る →</Link>
+        <Link href="/requests">掲載中の依頼を見る</Link>
       </section>
 
       <section className="section">
@@ -100,6 +105,8 @@ export default function LifeSupportPage() {
         <ul>
           <li><Link href="/jobs">仕事探し・求人・職人募集</Link></li>
           <li><Link href="/cleaning-jobs">清掃・片付けの仕事探し</Link></li>
+          <li><Link href="/removal-transport">不用品回収・家具撤去・荷物運搬の依頼</Link></li>
+          <li><Link href="/construction-repair">工事・修理・職人への依頼</Link></li>
           <li><Link href="/safety">安全ガイド</Link></li>
         </ul>
         <p><Link href="/">たすけあいリンク トップページへ戻る</Link></p>
