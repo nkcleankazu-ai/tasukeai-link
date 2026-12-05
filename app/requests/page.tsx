@@ -1,11 +1,28 @@
+
 import Link from "next/link";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 export const metadata = {
-  title: "支援・依頼一覧",
+  title: "支援依頼を探す｜生活支援・仕事・助け合い",
   description:
-    "お金・物資・食料・作業・買い物・掃除など、さまざまな支援依頼を探せます。",
+    "たすけあいリンクで全国の支援依頼を探そう。買い物代行、掃除、片付け、物資・食料、作業のお手伝いなど、困っている人と助けたい人をつなぐマッチングサービスです。",
+  keywords: [
+    "たすけあいリンク",
+    "支援依頼",
+    "生活支援",
+    "助け合い",
+    "困りごと",
+    "買い物代行",
+    "掃除",
+    "片付け",
+    "物資支援",
+    "食料支援",
+    "作業依頼",
+    "お手伝い",
+    "仕事依頼",
+    "マッチングサービス",
+  ],
   alternates: { canonical: "/requests" },
 };
 
