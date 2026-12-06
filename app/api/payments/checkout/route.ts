@@ -67,6 +67,9 @@ export async function POST(request: Request) {
     if (product === "membership") {
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
+        managed_payments: {
+          enabled: false,
+        },
         customer_email: user.email || undefined,
         line_items: [
           {
@@ -114,6 +117,9 @@ export async function POST(request: Request) {
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      managed_payments: {
+        enabled: false,
+      },
       customer_email: user.email || undefined,
       line_items: [
         {
