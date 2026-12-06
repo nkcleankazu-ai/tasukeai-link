@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -29,6 +30,13 @@ const categoryLabels: Record<string, string> = {
   other: "その他",
 };
 
+const coinPackages = [
+  { id: "coins_50", name: "50コイン", price: "550円" },
+  { id: "coins_100", name: "100コイン", price: "1,100円" },
+  { id: "coins_300", name: "300コイン", price: "3,300円" },
+  { id: "coins_550", name: "550コイン", price: "5,500円" },
+];
+
 export default function AccountPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -39,6 +47,7 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState("");
   const [message, setMessage] = useState("");
+  const [paymentLoading, setPaymentLoading] = useState("");
 
   useEffect(() => {
     async function loadAccount() {
@@ -111,6 +120,38 @@ export default function AccountPage() {
 
     void loadAccount();
   }, [router]);
+
+  async function startPayment(product: string) {
+    setPaymentLoading(product);
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/payments/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ product }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.url) {
+        throw new Error(
+          result.error || "決済画面を開けませんでした。"
+        );
+      }
+
+      window.location.href = result.url;
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "決済処理でエラーが発生しました。"
+      );
+      setPaymentLoading("");
+    }
+  }
 
   async function handleDelete(request: RequestItem) {
     const confirmed = window.confirm(
@@ -201,6 +242,62 @@ export default function AccountPage() {
               </p>
             </div>
 
+            <div className="card" style={{ marginBottom: "16px" }}>
+              <h2>月額会員</h2>
+              <p style={{ fontSize: "24px", fontWeight: "bold" }}>
+                880円（税込）/ 月
+              </p>
+              <p>毎月150コインをプレゼント！</p>
+              <p className="muted">毎月自動更新・いつでも解約可能</p>
+              <button
+                type="button"
+                className="button"
+                onClick={() => startPayment("membership")}
+                disabled={!!paymentLoading}
+              >
+                {paymentLoading === "membership"
+                  ? "決済画面を準備中..."
+                  : "月額会員に登録する"}
+              </button>
+            </div>
+
+            <div className="card" style={{ marginBottom: "16px" }}>
+              <h2>コインを購入</h2>
+              <p className="muted">
+                必要な分だけコインを追加できます。
+              </p>
+
+              {coinPackages.map((item) => (
+                <div
+                  key={item.id}
+                  style={{
+                    borderTop: "1px solid #ddd",
+                    padding: "14px 0",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "12px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div>
+                    <strong>{item.name}</strong>
+                    <p style={{ margin: "4px 0" }}>{item.price}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => startPayment(item.id)}
+                    disabled={!!paymentLoading}
+                  >
+                    {paymentLoading === item.id
+                      ? "準備中..."
+                      : "購入する"}
+                  </button>
+                </div>
+              ))}
+            </div>
+
             <div className="card">
               <h2>アカウント情報</h2>
               <p>メールアドレス：{email}</p>
@@ -239,7 +336,9 @@ export default function AccountPage() {
                         marginTop: "8px",
                       }}
                     >
-                      {deletingId === request.id ? "削除中..." : "この依頼を削除"}
+                      {deletingId === request.id
+                        ? "削除中..."
+                        : "この依頼を削除"}
                     </button>
                   </article>
                 ))
