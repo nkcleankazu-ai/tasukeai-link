@@ -98,7 +98,7 @@ export async function POST(request: Request) {
         },
         success_url: `${siteUrl}/account?payment=success`,
         cancel_url: `${siteUrl}/account?payment=cancel`,
-      });
+      } as unknown as Stripe.Checkout.SessionCreateParams);
 
       return NextResponse.json({ url: session.url });
     }
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
       },
       success_url: `${siteUrl}/account?payment=success`,
       cancel_url: `${siteUrl}/account?payment=cancel`,
-    });
+    } as unknown as Stripe.Checkout.SessionCreateParams);
 
     return NextResponse.json({ url: session.url });
   } catch (error) {
