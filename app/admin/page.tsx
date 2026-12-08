@@ -65,6 +65,10 @@ export default async function AdminPage() {
 
   const users = (userData ?? []) as AdminUser[];
 
+  const userEmailById = new Map(
+    users.map((item) => [item.user_id, item.email])
+  );
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -85,6 +89,11 @@ export default async function AdminPage() {
       bankOrders = orderData as BankOrder[];
     }
   }
+
+  const bankOrdersWithEmail = bankOrders.map((order) => ({
+    ...order,
+    email: userEmailById.get(order.user_id) ?? null,
+  }));
 
   return (
     <main style={{ padding: "24px 16px", maxWidth: "1000px", margin: "0 auto" }}>
@@ -119,7 +128,7 @@ export default async function AdminPage() {
         </div>
       </section>
 
-      <BankOrders initialOrders={bankOrders} />
+      <BankOrders initialOrders={bankOrdersWithEmail} />
 
       <section style={{ marginTop: "32px" }}>
         <h2>ユーザー管理</h2>
