@@ -32,6 +32,7 @@ type BankOrder = {
   amount: number;
   status: string;
   created_at: string;
+  transfer_name: string | null;
 };
 
 export default async function AdminPage() {
@@ -82,7 +83,7 @@ export default async function AdminPage() {
 
     const { data: orderData, error: orderError } = await adminClient
       .from("bank_coin_orders")
-      .select("id, user_id, package_id, coins, amount, status, created_at")
+      .select("id, user_id, package_id, coins, amount, status, created_at, transfer_name")
       .order("created_at", { ascending: false });
 
     if (!orderError && orderData) {
