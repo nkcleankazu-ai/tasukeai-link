@@ -2,6 +2,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import BankOrders from "./bank-orders";
+
+export const runtime = "nodejs";
 
 const menuItems = [
   { title: "依頼管理", description: "投稿された依頼を確認する", href: "/requests" },
@@ -18,6 +22,16 @@ type AdminUser = {
   created_at: string | null;
   last_sign_in_at: string | null;
   coin_balance: number;
+};
+
+type BankOrder = {
+  id: string;
+  user_id: string;
+  package_id: string;
+  coins: number;
+  amount: number;
+  status: string;
+  created_at: string;
 };
 
 export default async function AdminPage() {
@@ -51,6 +65,27 @@ export default async function AdminPage() {
 
   const users = (userData ?? []) as AdminUser[];
 
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  let bankOrders: BankOrder[] = [];
+
+  if (supabaseUrl && serviceRoleKey) {
+    const adminClient = createSupabaseClient(
+      supabaseUrl,
+      serviceRoleKey
+    );
+
+    const { data: orderData, error: orderError } = await adminClient
+      .from("bank_coin_orders")
+      .select("id, user_id, package_id, coins, amount, status, created_at")
+      .order("created_at", { ascending: false });
+
+    if (!orderError && orderData) {
+      bankOrders = orderData as BankOrder[];
+    }
+  }
+
   return (
     <main style={{ padding: "24px 16px", maxWidth: "1000px", margin: "0 auto" }}>
       <h1>管理者ダッシュボード</h1>
@@ -83,6 +118,8 @@ export default async function AdminPage() {
           ))}
         </div>
       </section>
+
+      <BankOrders initialOrders={bankOrders} />
 
       <section style={{ marginTop: "32px" }}>
         <h2>ユーザー管理</h2>
