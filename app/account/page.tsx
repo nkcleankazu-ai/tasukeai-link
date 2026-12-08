@@ -336,6 +336,15 @@ export default function AccountPage() {
                 必要な分だけコインを追加できます。
               </p>
 
+              <p style={{ margin: "12px 0" }}>
+                <Link
+                  href="/account/bank-transfer"
+                  className="button"
+                >
+                  銀行振込でコインを購入
+                </Link>
+              </p>
+
               {coinPackages.map((item) => (
                 <div
                   key={item.id}
