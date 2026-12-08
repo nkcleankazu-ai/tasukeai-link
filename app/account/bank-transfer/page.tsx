@@ -1,0 +1,142 @@
+
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase";
+
+const packages = [
+  { id: "coins_50", name: "50コイン", coins: 50, amount: 550 },
+  { id: "coins_100", name: "100コイン", coins: 100, amount: 1100 },
+  { id: "coins_300", name: "300コイン", coins: 300, amount: 3300 },
+  { id: "coins_550", name: "550コイン", coins: 550, amount: 5500 },
+];
+
+export default function BankTransferPage() {
+  const supabase = createClient();
+  const router = useRouter();
+
+  const [selected, setSelected] = useState("coins_50");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const selectedPackage = packages.find((p) => p.id === selected)!;
+
+  async function submitOrder() {
+    setLoading(true);
+    setMessage("");
+
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        router.push("/login");
+        return;
+      }
+
+      const { error } = await supabase.from("bank_coin_orders").insert({
+        user_id: user.id,
+        package_id: selectedPackage.id,
+        coins: selectedPackage.coins,
+        amount: selectedPackage.amount,
+      });
+
+      if (error) throw error;
+
+      setMessage(
+        "振込申請を受け付けました。下記口座へお振込みください。入金確認後、コインを付与します。"
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "申請に失敗しました。時間をおいて再度お試しください。"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main style={{ maxWidth: 600, margin: "0 auto", padding: 24 }}>
+      <h1>銀行振込でコイン購入</h1>
+      <p>購入するコイン数を選択してください。</p>
+
+      {packages.map((item) => (
+        <label
+          key={item.id}
+          style={{
+            display: "block",
+            padding: 14,
+            marginBottom: 10,
+            border: selected === item.id ? "2px solid #2563eb" : "1px solid #ccc",
+            borderRadius: 8,
+          }}
+        >
+          <input
+            type="radio"
+            name="package"
+            value={item.id}
+            checked={selected === item.id}
+            onChange={() => setSelected(item.id)}
+          />
+          {" "}
+          {item.name} ／ {item.amount.toLocaleString("ja-JP")}円
+        </label>
+      ))}
+
+      <h2 style={{ marginTop: 28 }}>振込先</h2>
+      <div style={{ padding: 16, background: "#f3f4f6", borderRadius: 8, lineHeight: 2 }}>
+        銀行名：楽天銀行<br />
+        銀行コード：0036<br />
+        支店名：プリモ支店<br />
+        支店コード：273<br />
+        口座種別：普通<br />
+        口座番号：2736746<br />
+        口座名義：イトウカズマサ
+      </div>
+
+      <p style={{ marginTop: 20 }}>
+        振込金額：<strong>{selectedPackage.amount.toLocaleString("ja-JP")}円</strong>
+      </p>
+      <p>
+        ※振込手数料はお客様負担となります。<br />
+        ※入金確認後、コインを付与します。<br />
+        ※購入コインの有効期限は付与日から180日です。
+      </p>
+
+      <button
+        onClick={submitOrder}
+        disabled={loading}
+        style={{
+          width: "100%",
+          padding: 15,
+          marginTop: 16,
+          background: "#111827",
+          color: "#fff",
+          border: 0,
+          borderRadius: 8,
+          fontSize: 16,
+        }}
+      >
+        {loading ? "申請中..." : "この内容で振込申請する"}
+      </button>
+
+      {message && (
+        <p style={{ marginTop: 20, padding: 12, background: "#f3f4f6" }}>
+          {message}
+        </p>
+      )}
+
+      <button
+        onClick={() => router.push("/account")}
+        style={{ marginTop: 20, padding: 10 }}
+      >
+        マイページへ戻る
+      </button>
+    </main>
+  );
+}
