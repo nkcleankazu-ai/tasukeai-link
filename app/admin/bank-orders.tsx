@@ -22,7 +22,7 @@ export default function BankOrders({
   const [processing, setProcessing] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
-  async function approveOrder(id: string) {
+  async function handleOrder(id: string, action: "approve" | "reject") {
     if (processing) return;
 
     setProcessing(id);
@@ -30,7 +30,7 @@ export default function BankOrders({
 
     try {
       const response = await fetch(
-        `/api/admin/bank-orders/${id}/approve`,
+        `/api/admin/bank-orders/${id}/${action}`,
         { method: "POST" }
       );
 
@@ -43,12 +43,19 @@ export default function BankOrders({
       setOrders((current) =>
         current.map((order) =>
           order.id === id
-            ? { ...order, status: "approved" }
+            ? {
+                ...order,
+                status: action === "approve" ? "approved" : "rejected",
+              }
             : order
         )
       );
 
-      setMessage("コインを付与しました。");
+      setMessage(
+        action === "approve"
+          ? "コインを付与しました。"
+          : "購入申請を却下しました。"
+      );
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -89,7 +96,10 @@ export default function BankOrders({
               {order.amount.toLocaleString("ja-JP")}円
             </p>
 
-            <p>申請日時：{new Date(order.created_at).toLocaleString("ja-JP")}</p>
+            <p>
+              申請日時：
+              {new Date(order.created_at).toLocaleString("ja-JP")}
+            </p>
             <p>ユーザーID：{order.user_id}</p>
             <p>申請ID：{order.id}</p>
             <p>
@@ -102,23 +112,37 @@ export default function BankOrders({
             </p>
 
             {order.status === "pending" && (
-              <button
-                type="button"
-                disabled={processing !== null}
-                onClick={() => approveOrder(order.id)}
-                style={{
-                  padding: "10px 16px",
-                  border: "none",
-                  borderRadius: "6px",
-                  background: "#1677d2",
-                  color: "#fff",
-                  cursor: "pointer",
-                }}
-              >
-                {processing === order.id
-                  ? "処理中..."
-                  : "入金確認・コイン付与"}
-              </button>
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  disabled={processing !== null}
+                  onClick={() => handleOrder(order.id, "approve")}
+                  style={{
+                    padding: "10px 16px",
+                    border: "none",
+                    borderRadius: "6px",
+                    background: "#1677d2",
+                    color: "#fff",
+                  }}
+                >
+                  {processing === order.id ? "処理中..." : "入金確認・コイン付与"}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={processing !== null}
+                  onClick={() => handleOrder(order.id, "reject")}
+                  style={{
+                    padding: "10px 16px",
+                    border: "none",
+                    borderRadius: "6px",
+                    background: "#b42318",
+                    color: "#fff",
+                  }}
+                >
+                  却下する
+                </button>
+              </div>
             )}
           </article>
         ))
