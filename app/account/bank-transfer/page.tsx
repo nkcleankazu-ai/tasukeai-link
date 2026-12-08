@@ -25,6 +25,7 @@ export default function BankTransferPage() {
   const router = useRouter();
 
   const [selected, setSelected] = useState("coins_50");
+  const [transferName, setTransferName] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [orders, setOrders] = useState<BankOrder[]>([]);
@@ -60,6 +61,13 @@ export default function BankTransferPage() {
   }, []);
 
   async function submitOrder() {
+    const name = transferName.trim();
+
+    if (!name) {
+      setMessage("振込名義を入力してください。");
+      return;
+    }
+
     setLoading(true);
     setMessage("");
 
@@ -79,14 +87,15 @@ export default function BankTransferPage() {
         package_id: selectedPackage.id,
         coins: selectedPackage.coins,
         amount: selectedPackage.amount,
+        transfer_name: name,
       });
 
       if (error) throw error;
 
       setMessage(
-        "振込申請を受け付けました。下記口座へお振込みください。入金確認後、コインを付与します。"
+        "振込申請を受け付けました。入力した名義でお振込みください。入金確認後、コインを付与します。"
       );
-
+      setTransferName("");
       await loadOrders();
     } catch (error) {
       setMessage(
@@ -145,6 +154,26 @@ export default function BankTransferPage() {
         口座名義：イトウカズマサ
       </div>
 
+      <h2 style={{ marginTop: 24 }}>振込名義</h2>
+      <input
+        type="text"
+        value={transferName}
+        onChange={(event) => setTransferName(event.target.value)}
+        placeholder="例：イトウタロウ"
+        maxLength={100}
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          padding: 13,
+          border: "1px solid #ccc",
+          borderRadius: 8,
+          fontSize: 16,
+        }}
+      />
+      <p style={{ fontSize: 13, color: "#666" }}>
+        実際に銀行から振り込む際の名義を入力してください。
+      </p>
+
       <p style={{ marginTop: 20 }}>
         振込金額：<strong>{selectedPackage.amount.toLocaleString("ja-JP")}円</strong>
       </p>
@@ -179,7 +208,6 @@ export default function BankTransferPage() {
 
       <section style={{ marginTop: 32 }}>
         <h2>振込申請履歴</h2>
-
         {ordersLoading ? (
           <p>履歴を読み込み中...</p>
         ) : orders.length === 0 ? (
