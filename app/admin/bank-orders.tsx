@@ -6,6 +6,7 @@ import { useState } from "react";
 type BankOrder = {
   id: string;
   user_id: string;
+  email: string | null;
   package_id: string;
   coins: number;
   amount: number;
@@ -100,6 +101,7 @@ export default function BankOrders({
               申請日時：
               {new Date(order.created_at).toLocaleString("ja-JP")}
             </p>
+            <p>購入者メール：{order.email || "取得できません"}</p>
             <p>ユーザーID：{order.user_id}</p>
             <p>申請ID：{order.id}</p>
             <p>
