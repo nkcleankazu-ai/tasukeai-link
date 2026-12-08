@@ -159,7 +159,7 @@ export default function BankTransferPage() {
         type="text"
         value={transferName}
         onChange={(event) => setTransferName(event.target.value)}
-        placeholder="例：イトウタロウ"
+        placeholder="例：タスケアイタロウ"
         maxLength={100}
         style={{
           width: "100%",
