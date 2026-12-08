@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
 
@@ -12,6 +12,14 @@ const packages = [
   { id: "coins_550", name: "550コイン", coins: 550, amount: 5500 },
 ];
 
+type BankOrder = {
+  id: string;
+  coins: number;
+  amount: number;
+  status: string;
+  created_at: string;
+};
+
 export default function BankTransferPage() {
   const supabase = createClient();
   const router = useRouter();
@@ -19,8 +27,37 @@ export default function BankTransferPage() {
   const [selected, setSelected] = useState("coins_50");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [orders, setOrders] = useState<BankOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
 
   const selectedPackage = packages.find((p) => p.id === selected)!;
+
+  async function loadOrders() {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("bank_coin_orders")
+      .select("id, coins, amount, status, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (!error) {
+      setOrders((data || []) as BankOrder[]);
+    }
+
+    setOrdersLoading(false);
+  }
+
+  useEffect(() => {
+    void loadOrders();
+  }, []);
 
   async function submitOrder() {
     setLoading(true);
@@ -49,6 +86,8 @@ export default function BankTransferPage() {
       setMessage(
         "振込申請を受け付けました。下記口座へお振込みください。入金確認後、コインを付与します。"
       );
+
+      await loadOrders();
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -58,6 +97,13 @@ export default function BankTransferPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function statusLabel(status: string) {
+    if (status === "pending") return "入金確認待ち";
+    if (status === "approved") return "入金確認済み・コイン付与済み";
+    if (status === "rejected") return "却下";
+    return status;
   }
 
   return (
@@ -130,6 +176,36 @@ export default function BankTransferPage() {
           {message}
         </p>
       )}
+
+      <section style={{ marginTop: 32 }}>
+        <h2>振込申請履歴</h2>
+
+        {ordersLoading ? (
+          <p>履歴を読み込み中...</p>
+        ) : orders.length === 0 ? (
+          <p>振込申請はまだありません。</p>
+        ) : (
+          orders.map((order) => (
+            <article
+              key={order.id}
+              style={{
+                border: "1px solid #ddd",
+                borderRadius: 8,
+                padding: 14,
+                marginBottom: 10,
+              }}
+            >
+              <strong>{order.coins}コイン</strong>
+              <p>{order.amount.toLocaleString("ja-JP")}円</p>
+              <p>
+                申請日：
+                {new Date(order.created_at).toLocaleString("ja-JP")}
+              </p>
+              <p>状態：{statusLabel(order.status)}</p>
+            </article>
+          ))
+        )}
+      </section>
 
       <button
         onClick={() => router.push("/account")}
