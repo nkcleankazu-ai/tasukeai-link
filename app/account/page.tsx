@@ -19,6 +19,11 @@ type ApplicationItem = {
   created_at: string | null;
 };
 
+type CoinLot = {
+  remaining: number;
+  expires_at: string | null;
+};
+
 const categoryLabels: Record<string, string> = {
   money: "お金の支援",
   goods: "物資・食料",
@@ -42,6 +47,7 @@ export default function AccountPage() {
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState("");
   const [coinBalance, setCoinBalance] = useState(0);
+  const [coinLots, setCoinLots] = useState<CoinLot[]>([]);
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [applications, setApplications] = useState<ApplicationItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,26 +72,40 @@ export default function AccountPage() {
       setEmail(user.email || "");
       setUserId(user.id);
 
-      const [requestResult, applicationResult, walletResult] =
-        await Promise.all([
-          supabase
-            .from("requests")
-            .select("id, title, category, created_at")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false }),
+      const [
+        requestResult,
+        applicationResult,
+        walletResult,
+        lotResult,
+      ] = await Promise.all([
+        supabase
+          .from("requests")
+          .select("id, title, category, created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
 
-          supabase
-            .from("applications")
-            .select("id, request_id, created_at")
-            .eq("applicant_user_id", user.id)
-            .order("created_at", { ascending: false }),
+        supabase
+          .from("applications")
+          .select("id, request_id, created_at")
+          .eq("applicant_user_id", user.id)
+          .order("created_at", { ascending: false }),
 
-          supabase
-            .from("coin_wallets")
-            .select("balance")
-            .eq("user_id", user.id)
-            .maybeSingle(),
-        ]);
+        supabase
+          .from("coin_wallets")
+          .select("balance")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+
+        supabase
+          .from("coin_lots")
+          .select("remaining, expires_at")
+          .eq("user_id", user.id)
+          .gt("remaining", 0)
+          .order("expires_at", {
+            ascending: true,
+            nullsFirst: false,
+          }),
+      ]);
 
       if (requestResult.error) {
         setMessage("自分の依頼を読み込めませんでした。");
@@ -113,6 +133,16 @@ export default function AccountPage() {
         );
       } else {
         setCoinBalance(walletResult.data?.balance ?? 0);
+      }
+
+      if (lotResult.error) {
+        setMessage((current) =>
+          current
+            ? current + " コインの有効期限を読み込めませんでした。"
+            : "コインの有効期限を読み込めませんでした。"
+        );
+      } else {
+        setCoinLots((lotResult.data || []) as CoinLot[]);
       }
 
       setLoading(false);
@@ -180,7 +210,9 @@ export default function AccountPage() {
       }
 
       if (!data) {
-        setMessage("削除できませんでした。本人の依頼か権限を確認してください。");
+        setMessage(
+          "削除できませんでした。本人の依頼か権限を確認してください。"
+        );
         return;
       }
 
@@ -237,9 +269,44 @@ export default function AccountPage() {
               >
                 {coinBalance.toLocaleString("ja-JP")} コイン
               </p>
+
               <p className="muted">
                 応募1回につき5コイン、メッセージ1通につき15コインを使用します。
               </p>
+
+              <div
+                style={{
+                  marginTop: "14px",
+                  borderTop: "1px solid #c9def5",
+                  paddingTop: "12px",
+                }}
+              >
+                <h3>コインの有効期限</h3>
+
+                {coinLots.length === 0 ? (
+                  <p className="muted">
+                    有効なコインはありません。
+                  </p>
+                ) : (
+                  coinLots.map((lot, index) => (
+                    <p
+                      key={`${lot.expires_at || "bonus"}-${index}`}
+                      style={{ margin: "6px 0" }}
+                    >
+                      {lot.expires_at
+                        ? `${new Date(lot.expires_at).toLocaleDateString("ja-JP")}まで：${lot.remaining.toLocaleString("ja-JP")}コイン`
+                        : `期限なし：${lot.remaining.toLocaleString("ja-JP")}コイン`}
+                    </p>
+                  ))
+                )}
+
+                <p className="muted">
+                  購入・月額会員付与コインは付与日から180日間有効です。
+                </p>
+                <p className="muted">
+                  新規登録特典の50コインは有効期限なしです。
+                </p>
+              </div>
             </div>
 
             <div className="card" style={{ marginBottom: "16px" }}>
@@ -248,7 +315,9 @@ export default function AccountPage() {
                 880円（税込）/ 月
               </p>
               <p>毎月150コインをプレゼント！</p>
-              <p className="muted">毎月自動更新・いつでも解約可能</p>
+              <p className="muted">
+                毎月自動更新・いつでも解約可能
+              </p>
               <button
                 type="button"
                 className="button"
@@ -362,7 +431,9 @@ export default function AccountPage() {
                     {application.created_at && (
                       <p className="muted">
                         応募日：
-                        {new Date(application.created_at).toLocaleDateString("ja-JP")}
+                        {new Date(
+                          application.created_at
+                        ).toLocaleDateString("ja-JP")}
                       </p>
                     )}
                   </article>
