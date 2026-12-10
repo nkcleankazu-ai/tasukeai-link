@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -53,102 +52,24 @@ export async function POST(
 
   const orderId = context.params.id;
 
-  const { data: order, error: orderError } = await adminClient
-    .from("bank_coin_orders")
-    .select("id, user_id, package_id, coins, amount, status")
-    .eq("id", orderId)
-    .maybeSingle();
+  const { data, error } = await adminClient.rpc(
+    "approve_bank_coin_order",
+    {
+      p_order_id: orderId,
+    }
+  );
 
-  if (orderError || !order) {
+  if (error) {
+    console.error("Bank order approval failed:", error);
+
     return NextResponse.json(
-      { error: "申請が見つかりません。" },
-      { status: 404 }
-    );
-  }
-
-  if (order.status !== "pending") {
-    return NextResponse.json(
-      { error: "この申請は処理済みです。" },
-      { status: 409 }
-    );
-  }
-
-  const validPackages: Record<
-    string,
-    { coins: number; amount: number }
-  > = {
-    coins_50: { coins: 50, amount: 550 },
-    coins_100: { coins: 100, amount: 1100 },
-    coins_300: { coins: 300, amount: 3300 },
-    coins_550: { coins: 550, amount: 5500 },
-  };
-
-  const expected = validPackages[order.package_id];
-
-  if (
-    !expected ||
-    expected.coins !== order.coins ||
-    expected.amount !== order.amount
-  ) {
-    return NextResponse.json(
-      { error: "申請内容が正しくありません。" },
+      { error: error.message || "承認処理に失敗しました。" },
       { status: 400 }
     );
   }
 
-  const { error: grantError } = await adminClient.rpc(
-    "grant_paid_coins",
-    {
-      p_user_id: order.user_id,
-      p_amount: order.coins,
-      p_description: `銀行振込購入 ${order.coins}コイン`,
-      p_idempotency_key: `bank:order:${order.id}`,
-    }
-  );
-
-  if (grantError) {
-    console.error("Bank transfer coin grant failed:", grantError);
-    return NextResponse.json(
-      { error: "コイン付与に失敗しました。" },
-      { status: 500 }
-    );
-  }
-
-  const { data: updatedOrder, error: updateError } = await adminClient
-    .from("bank_coin_orders")
-    .update({
-      status: "approved",
-      approved_at: new Date().toISOString(),
-    })
-    .eq("id", order.id)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
-
-  if (updateError) {
-    console.error("Bank transfer order update failed:", updateError);
-    return NextResponse.json(
-      { error: "申請状態の更新に失敗しました。再度確認してください。" },
-      { status: 500 }
-    );
-  }
-
-  if (!updatedOrder) {
-    const { data: latestOrder } = await adminClient
-      .from("bank_coin_orders")
-      .select("status")
-      .eq("id", order.id)
-      .maybeSingle();
-
-    if (latestOrder?.status === "approved") {
-      return NextResponse.json({ success: true });
-    }
-
-    return NextResponse.json(
-      { error: "申請状態が変更されています。管理画面を再読み込みしてください。" },
-      { status: 409 }
-    );
-  }
-
-  return NextResponse.json({ success: true });
+  return NextResponse.json({
+    success: true,
+    result: data,
+  });
 }
