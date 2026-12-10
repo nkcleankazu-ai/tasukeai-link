@@ -114,20 +114,39 @@ export async function POST(
     );
   }
 
-  const { error: updateError } = await adminClient
+  const { data: updatedOrder, error: updateError } = await adminClient
     .from("bank_coin_orders")
     .update({
       status: "approved",
       approved_at: new Date().toISOString(),
     })
     .eq("id", order.id)
-    .eq("status", "pending");
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
 
   if (updateError) {
     console.error("Bank transfer order update failed:", updateError);
     return NextResponse.json(
-      { error: "申請状態の更新に失敗しました。再実行して確認してください。" },
+      { error: "申請状態の更新に失敗しました。再度確認してください。" },
       { status: 500 }
+    );
+  }
+
+  if (!updatedOrder) {
+    const { data: latestOrder } = await adminClient
+      .from("bank_coin_orders")
+      .select("status")
+      .eq("id", order.id)
+      .maybeSingle();
+
+    if (latestOrder?.status === "approved") {
+      return NextResponse.json({ success: true });
+    }
+
+    return NextResponse.json(
+      { error: "申請状態が変更されています。管理画面を再読み込みしてください。" },
+      { status: 409 }
     );
   }
 
