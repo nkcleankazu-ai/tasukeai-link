@@ -18,6 +18,7 @@ type BankOrder = {
   amount: number;
   status: string;
   created_at: string;
+  transfer_name: string | null;
 };
 
 export default function BankTransferPage() {
@@ -45,7 +46,7 @@ export default function BankTransferPage() {
 
     const { data, error } = await supabase
       .from("bank_coin_orders")
-      .select("id, coins, amount, status, created_at")
+      .select("id, coins, amount, status, created_at, transfer_name")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
 
@@ -225,6 +226,7 @@ export default function BankTransferPage() {
             >
               <strong>{order.coins}コイン</strong>
               <p>{order.amount.toLocaleString("ja-JP")}円</p>
+              <p>振込名義：{order.transfer_name || "未登録"}</p>
               <p>
                 申請日：
                 {new Date(order.created_at).toLocaleString("ja-JP")}
